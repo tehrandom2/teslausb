@@ -296,6 +296,10 @@ function install_archive_scripts () {
   then
     copy_script "$archive_module"/copy-music.sh "$install_path"
   fi
+  if [ -n "${LIGHTSHOW_SHARE_NAME:+x}" ] && grep cifs <<< "$archive_module"
+  then
+    copy_script "$archive_module"/copy-lightshow.sh "$install_path"
+  fi
 }
 
 function install_python3_pip () {

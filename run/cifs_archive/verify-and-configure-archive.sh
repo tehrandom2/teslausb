@@ -140,11 +140,22 @@ then
   check_archive_mountable "$ARCHIVE_SERVER" "$MUSIC_SHARE_NAME" ro
 fi
 
+if [ -n "${LIGHTSHOW_SHARE_NAME:+x}" ]
+then
+  if [ "${LIGHTSHOW_SIZE:-0}" = "0" ]
+  then
+    log_progress "STOP: LIGHTSHOW_SHARE_NAME specified but no lightshow drive size specified"
+    exit 1
+  fi
+  check_archive_mountable "$ARCHIVE_SERVER" "$LIGHTSHOW_SHARE_NAME" ro
+fi
+
 function configure_archive () {
   log_progress "Configuring the archive..."
 
   local archive_path="/mnt/archive"
   local music_archive_path="/mnt/musicarchive"
+  local lightshow_archive_path="/mnt/lightshowarchive"
 
   if [ ! -e "$archive_path" ] && [ -e /backingfiles/cam_disk.bin ]
   then
@@ -177,6 +188,19 @@ function configure_archive () {
   elif [ -d "$music_archive_path" ]
   then
     rmdir "$music_archive_path" || log_progress "failed to remove $music_archive_path"
+  fi
+
+  if [ -n "${LIGHTSHOW_SHARE_NAME:+x}" ]
+  then
+    if [ ! -e "$lightshow_archive_path" ]
+    then
+      mkdir "$lightshow_archive_path"
+    fi
+    local lightshowsharenameforstab="${LIGHTSHOW_SHARE_NAME// /\\040}"
+    echo "//$ARCHIVE_SERVER/$lightshowsharenameforstab $lightshow_archive_path cifs ro,noauto,credentials=${credentials_file_path},iocharset=utf8,file_mode=0777,dir_mode=0777,$VERS_OPT,$SEC_OPT 0" >> /etc/fstab
+  elif [ -d "$lightshow_archive_path" ]
+  then
+    rmdir "$lightshow_archive_path" || log_progress "failed to remove $lightshow_archive_path"
   fi
   log_progress "Configured the archive."
 }

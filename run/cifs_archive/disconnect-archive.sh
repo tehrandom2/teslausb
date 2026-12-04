@@ -25,5 +25,14 @@
       log "unmount failed"
     fi
   fi
+
+  if [ -e "$LIGHTSHOW_ARCHIVE_MOUNT" ]
+  then
+    log "unmounting $LIGHTSHOW_ARCHIVE_MOUNT"
+    if ! umount -f -l "$LIGHTSHOW_ARCHIVE_MOUNT"
+    then
+      log "unmount failed"
+    fi
+  fi
 } &
 

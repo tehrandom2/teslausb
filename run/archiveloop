@@ -48,6 +48,8 @@ export CAM_MOUNT=/mnt/cam
 export MUSIC_MOUNT=/mnt/music
 export ARCHIVE_MOUNT=/mnt/archive
 export MUSIC_ARCHIVE_MOUNT=/mnt/musicarchive
+export LIGHTSHOW_MOUNT=/mnt/lightshow
+export LIGHTSHOW_ARCHIVE_MOUNT=/mnt/lightshowarchive
 
 # read the setup variables and define other environment variables and functions
 source /root/bin/envsetup.sh
@@ -236,6 +238,17 @@ function unmount_cam_file () {
 
 function unmount_music_file () {
   unmount_mount_point "$MUSIC_MOUNT"
+}
+
+function ensure_lightshow_file_is_mounted () {
+  log "Ensuring lightshow backing file is mounted..."
+  disconnect_usb_drives_from_host
+  ensure_mountpoint_is_mounted_with_retry "$LIGHTSHOW_MOUNT"
+  log "Ensured lightshow drive is mounted."
+}
+
+function unmount_lightshow_file () {
+  unmount_mount_point "$LIGHTSHOW_MOUNT"
 }
 
 function wait_for_archive_to_be_unreachable () {
@@ -656,6 +669,19 @@ function copy_music_files () {
   unmount_music_file
 }
 
+function copy_lightshow_files () {
+  log "Starting light show sync..."
+
+  ensure_lightshow_file_is_mounted
+
+  /root/bin/copy-lightshow.sh
+
+  # Trim the empty space from the lightshow drive.
+  trim_free_space "$LIGHTSHOW_MOUNT"
+
+  unmount_lightshow_file
+}
+
 function has_cam_disk () {
   [ -f /backingfiles/cam_disk.bin ]
 }
@@ -690,6 +716,19 @@ function archive_clips () {
     fi
   else
     log "Music archive not configured or unreachable"
+  fi
+
+  if [ -x /root/bin/copy-lightshow.sh ] && timeout 5 [ -d "$LIGHTSHOW_ARCHIVE_MOUNT" -a -d "$LIGHTSHOW_MOUNT" ]
+  then
+    log "Copying light shows..."
+    if copy_lightshow_files
+    then
+      log "Finished copying light shows."
+    else
+      log "Copying light shows failed."
+    fi
+  else
+    log "Light show archive not configured or unreachable"
   fi
 
   /root/bin/disconnect-archive.sh

@@ -23,6 +23,17 @@ function ensure_archive_is_mounted () {
       return 1
     fi
   fi
+  if [ -e "$LIGHTSHOW_ARCHIVE_MOUNT" ]
+  then
+    log "Ensuring light show archive is mounted..."
+    if ensure_mountpoint_is_mounted_with_retry "$LIGHTSHOW_ARCHIVE_MOUNT"
+    then
+      log "Ensured light show archive is mounted."
+    else
+      log "Failed to mount light show archive."
+      return 1
+    fi
+  fi
 }
 
 ensure_archive_is_mounted
