@@ -95,6 +95,11 @@ export CAM_SIZE=30G
 # the folder needs to be different.
 # export MUSIC_SHARE_NAME=your_music_share/music_folder
 
+# Like MUSIC_SHARE_NAME, but for light shows: every time the Pi connects to
+# wifi, the shows on this share (or in its LightShow folder) are copied into
+# the LightShow folder of the lightshow drive. Requires LIGHTSHOW_SIZE.
+# export LIGHTSHOW_SHARE_NAME=your_lightshow_share
+
 # Wifi setup information. Note that Raspberry Pi Zero W only supports 2.4 GHz
 # wifi.
 # If you are you are trying to connect to a network with a _hidden_ SSID,
@@ -154,6 +159,17 @@ export WIFIPASS='your_pass'
 # uncomment to define an SSH public key that can be utilized to SSH into
 # teslausb as root
 # export SSH_ROOT_PUBLIC_KEY='ssh-rsa AAAAB3NzaC1yc2EAAAADA... user@host.domain'
+
+# uncomment to set the password of the default user (pi) from a crypt hash,
+# so the stock password no longer works. Make the hash on another machine
+# with: openssl passwd -6     (it prompts for the password)
+# Keep the single quotes: the hash contains $ signs.
+# export PI_PASSWORD_HASH='$6$salt$hash...'
+
+# uncomment to install Tailscale. Its state is kept on the writable /mutable
+# partition. After setup, run "sudo tailscale up --accept-dns=false" once
+# and open the link it prints to add the Pi to your tailnet.
+# export TAILSCALE=true
 
 # uncoment to disable password SSH authentication for all users
 # export SSH_DISABLE_PASSWORD_AUTHENTICATION=true

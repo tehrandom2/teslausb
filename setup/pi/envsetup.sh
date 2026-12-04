@@ -105,7 +105,7 @@ function read_setup_variables {
   done
 
   # set defaults for things not set in the config
-  REPO=${REPO:-marcone}
+  REPO=${REPO:-tehrandom2}
   SNAPSHOTS_ENABLED=${SNAPSHOTS_ENABLED:-true}
   if [ "$SNAPSHOTS_ENABLED" != "true" ]
   then
@@ -117,7 +117,7 @@ function read_setup_variables {
       echo "WARNING: using '$BRANCH' branch because SNAPSHOTS_ENABLED is not true"
     fi
   else
-    BRANCH=${BRANCH:-main-dev}
+    BRANCH=${BRANCH:-glovebox-v5.2-1}
   fi
   CONFIGURE_ARCHIVING=${CONFIGURE_ARCHIVING:-true}
   UPGRADE_PACKAGES=${UPGRADE_PACKAGES:-false}
