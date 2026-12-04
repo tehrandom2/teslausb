@@ -9,7 +9,38 @@ read -r offset <<<"$(sfdisk -l -q -o START "$source" | tail -1)"
 fstype=$(blkid --probe -o value -s TYPE --offset $((offset*512)) "$source")
 
 offsetopt="offset=$((offset*512))"
-timeopt="time_offset=-420"
+# The car writes FAT/exFAT timestamps in local time. Convert them using the
+# UTC offset (in minutes) of the configured time zone as it is right now, so
+# the offset follows daylight saving time instead of being fixed at -420
+# (upstream issue #1059). TIME_ZONE comes from the environment if set,
+# otherwise from the setup config; the system time zone (which setup sets
+# from TIME_ZONE) is the fallback. An optional argument gives the date to
+# compute the offset for (default: now), which the tests use.
+function utc_offset_minutes () {
+  local when="${1:-now}"
+  local tz="${TIME_ZONE:-}"
+  if [ -z "$tz" ] && [ -r /root/teslausb_setup_variables.conf ]
+  then
+    tz=$(sed -n -E "s/^[[:space:]]*export[[:space:]]+TIME_ZONE=[\"']?([^\"' #]*).*/\1/p" /root/teslausb_setup_variables.conf | tail -1)
+  fi
+  local hhmm
+  if [ -n "$tz" ] && [ "$tz" != "auto" ] && [ -f "/usr/share/zoneinfo/$tz" ]
+  then
+    hhmm=$(TZ="$tz" date -d "$when" +%z)
+  else
+    hhmm=$(date -d "$when" +%z)
+  fi
+  local sign=${hhmm:0:1}
+  local minutes=$((10#${hhmm:1:2} * 60 + 10#${hhmm:3:2}))
+  if [ "$sign" = "-" ]
+  then
+    echo "-$minutes"
+  else
+    echo "$minutes"
+  fi
+}
+
+timeopt="time_offset=$(utc_offset_minutes)"
 
 case $fstype in
   vfat)
