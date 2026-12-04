@@ -77,6 +77,9 @@ RequiresMountsFor=/mutable
 # the read-only root; the state lives on /mutable instead.
 StateDirectory=
 CacheDirectory=
+# tailscaled picks its log and cache folders from these; without them it
+# falls back to /var/lib/tailscale or /root/.cache, both read-only.
+Environment=STATE_DIRECTORY=$STATE_DIR
 Environment=XDG_CACHE_HOME=$CACHE_DIR
 ExecStart=
 ExecStart=/usr/sbin/tailscaled --state=$STATE_DIR/tailscaled.state --statedir=$STATE_DIR --socket=/run/tailscale/tailscaled.sock --port=\${PORT} \$FLAGS
