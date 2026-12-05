@@ -90,7 +90,10 @@ function check_available_space_sd () {
   if [ -e /dev/disk/by-label/backingfiles ] && [ -e /dev/disk/by-label/mutable ]
   then
     backingfiles_size=$(blockdev --getsize64 /dev/disk/by-label/backingfiles)
-    if [ "$backingfiles_size" -lt  $(( (1<<30) * 32)) ]
+    # 23 GiB: what a 24 GiB free area leaves after the 300 MiB /mutable
+    # partition and alignment, so a card that passes the check below on the
+    # first run also passes this one on later runs.
+    if [ "$backingfiles_size" -lt  $(( (1<<30) * 23)) ]
     then
       setup_progress "STOP: Existing backingfiles partition is too small"
       exit 1
@@ -104,8 +107,11 @@ function check_available_space_sd () {
     # query unpartitioned space
     available_space=$(sfdisk -F "$BOOT_DISK" | grep -o '[0-9]* bytes' | head -1 | awk '{print $1}')
  
-    # Require at least 40 GB of available space.
-    if [ "$available_space" -lt  $(( (1<<30) * 32)) ]
+    # Require at least 24 GiB of available space, so a 32 GB card (about
+    # 27.5 GiB free after the root partition) passes. The drive sizes must
+    # then fit in what create-backingfiles.sh allows: the XFS size minus a
+    # 10 GiB reserve for snapshots (about 17 GiB on a 32 GB card).
+    if [ "$available_space" -lt  $(( (1<<30) * 24)) ]
     then
       setup_progress "STOP: The MicroSD card is too small: $available_space bytes available."
       setup_progress "$(parted "${BOOT_DISK}" print)"

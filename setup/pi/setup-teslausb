@@ -110,7 +110,7 @@ then
   # in case they're set
   safesource /root/teslausb_setup_variables.conf
   REPO=${REPO:-tehrandom2}
-  BRANCH=${BRANCH:-glovebox-v5.2-1}
+  BRANCH=${BRANCH:-glovebox-v5.2-2}
   copy_script setup/pi/envsetup.sh "$THISDIR"
 fi
 # SC can't follow non-constant source
